@@ -17,7 +17,7 @@ spec_version: 2
 
 description: |
   TEST ONLY. Deploys nothing. Reports which branch this blueprint was
-  launched from. This is the MAIN branch version.
+  launched from. This is the FEATURE branch version.
 
 inputs:
 
@@ -28,8 +28,13 @@ inputs:
 
   branch_marker:
     type: string
-    default: main
-    description: Defaults to the branch this copy of the blueprint lives on (MAIN version).
+    default: feature/relaunch-branch-test
+    description: Defaults to the branch this copy of the blueprint lives on (FEATURE version).
+
+  feature_only_input:
+    type: string
+    default: only-on-the-feature-branch
+    description: Exists only in the FEATURE branch version. If the relaunch form lacks it, Torque loaded the main version.
 
 grains:
 
@@ -47,7 +52,7 @@ grains:
           commands:
             - name: report
               command: |
-                export blueprint_branch="main"
+                export blueprint_branch="feature/relaunch-branch-test"
                 export branch_marker="${BRANCH_MARKER}"
                 echo "blueprint_branch=${blueprint_branch}"
                 echo "branch_marker=${branch_marker}"
