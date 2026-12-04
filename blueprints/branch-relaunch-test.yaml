@@ -1,0 +1,67 @@
+spec_version: 2
+
+# ---------------------------------------------------------------------------
+# Test helper: which branch did Torque launch this blueprint from?
+#
+# Deploys nothing. A single shell grain reports the branch this copy of the
+# blueprint lives on, so the environment's outputs say which version ran.
+#
+# The file exists on two branches with different content:
+#   main                          -> blueprint_branch output = "main"
+#   feature/relaunch-branch-test  -> blueprint_branch output = "feature/relaunch-branch-test",
+#                                    plus an extra input, feature_only_input
+#
+# Use it to check whether relaunching an environment that was launched from a
+# feature branch keeps that branch, or falls back to the repo's default branch.
+# ---------------------------------------------------------------------------
+
+description: |
+  TEST ONLY. Deploys nothing. Reports which branch this blueprint was
+  launched from. This is the MAIN branch version.
+
+inputs:
+
+  agent:
+    type: agent
+    default: gke-demo-prod
+    description: Torque Kubernetes agent that runs the shell grain.
+
+  branch_marker:
+    type: string
+    default: main
+    description: Defaults to the branch this copy of the blueprint lives on (MAIN version).
+
+grains:
+
+  report_branch:
+    kind: shell
+    spec:
+      agent:
+        name: '{{ .inputs.agent }}'
+
+      env-vars:
+        - BRANCH_MARKER: '{{ .inputs.branch_marker }}'
+
+      activities:
+        deploy:
+          commands:
+            - name: report
+              command: |
+                export blueprint_branch="main"
+                export branch_marker="${BRANCH_MARKER}"
+                echo "blueprint_branch=${blueprint_branch}"
+                echo "branch_marker=${branch_marker}"
+              outputs:
+                - blueprint_branch
+                - branch_marker
+        destroy:
+          commands:
+            - echo "Nothing to tear down"
+
+outputs:
+
+  blueprint_branch:
+    value: '{{ .grains.report_branch.activities.deploy.commands.report.outputs.blueprint_branch }}'
+
+  branch_marker:
+    value: '{{ .grains.report_branch.activities.deploy.commands.report.outputs.branch_marker }}'
